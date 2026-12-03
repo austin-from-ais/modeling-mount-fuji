@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modeling Mount Fuji: The Village in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: one wide 3D view with its controls underneath. Same ink-on-paper world as the other pages. */
+  --paper: #F2F5F4;
+  --panel: #FFFFFF;
+  --ink: #12314F;
+  --ink-soft: #4C6480;
+  --line: #C9D4DA;
+  --wash: #E3EBEC;
+  --display: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  --body: "Zen Kaku Gothic New", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--body); }
+.wrap {
+  max-width: 1380px; margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 40px) 40px;
+  display: grid; gap: 18px;
+}
+header { display: grid; gap: 6px; }
+.parts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.parts a {
+  font-size: 14px; font-weight: 700; text-decoration: none;
+  padding: 7px 12px; border: 1px solid var(--ink); border-radius: 2px;
+  color: var(--ink); background: var(--panel);
+}
+.parts a:hover { background: var(--wash); }
+.parts a[aria-current="page"] { background: var(--ink); color: var(--paper); }
+:focus-visible { outline: 2px solid #2374C6; outline-offset: 2px; }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+h1 { margin: 0; font: 700 clamp(30px, 4vw, 46px)/1.1 var(--display); text-wrap: balance; }
+h3 { margin: 0; font-size: 15px; font-weight: 700; }
+p { margin: 0; }
+.lede { margin-top: 4px; max-width: 68ch; font-size: 17px; color: var(--ink-soft); }
+
+.view {
+  position: relative;
+  border: 1px solid var(--ink);
+  background: linear-gradient(#1B4577 0%, #7FA6C6 24%, #D5DEE4 40%, #D5DEE4 100%);
+  overflow: hidden;
+}
+.view canvas { display: block; width: 100%; aspect-ratio: 16 / 9; touch-action: none; cursor: grab; }
+.view canvas:active { cursor: grabbing; }
+.tag {
+  position: absolute; left: 12px; top: 12px;
+  padding: 5px 10px; background: var(--paper); border: 1px solid var(--ink);
+  font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+.fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; background: var(--wash); }
+.fallback[hidden] { display: none; }
+
+.bar { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; }
+.seg { display: flex; }
+.btn {
+  font: 500 14px/1 var(--body); padding: 9px 14px;
+  border: 1px solid var(--ink); border-radius: 2px;
+  background: var(--panel); color: var(--ink); cursor: pointer;
+}
+.btn:hover { background: var(--wash); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.seg .btn + .btn { margin-left: -1px; }
+.note { font-size: 14px; color: var(--ink-soft); }
+
+.points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 28px; border-top: 1px solid var(--ink); padding-top: 16px; }
+.points p { margin-top: 2px; font-size: 14px; color: var(--ink-soft); max-width: 46ch; }
+@media (max-width: 800px) { .points { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <nav class="parts" aria-label="Parts">
+      <a href="./">Part 1 · Read the prints</a>
+      <a href="village.html">Part 2 · Run the village</a>
+      <a href="3d.html" aria-current="page">Preview · The village in 3D</a>
+    </nav>
+    <p class="eyebrow">Course concept demo · Game Design and Interactive Media · Summer 2027</p>
+    <h1>The village in 3D</h1>
+    <p class="lede">A mock-up of the kind of scene students work in. It is the village from Part 2, running the same rules, drawn in three dimensions. In the course this is a Unity project built from provided models.</p>
+  </header>
+
+  <div class="view">
+    <canvas id="gl" role="img" aria-label="A low-poly 3D model of the village: rice paddies, a market, a forest, two rows of thatched houses and a storehouse beside a river, with Mount Fuji behind. Small figures walk between them."></canvas>
+    <div class="tag">Mock-up · placeholder models</div>
+    <div class="fallback" id="fallback" hidden><p>This preview needs WebGL, which this browser has turned off. Part 2 shows the same village in 2D.</p></div>
+  </div>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Camera">
+      <button class="btn" id="above" type="button" aria-pressed="true">View from above</button>
+      <button class="btn" id="walk" type="button" aria-pressed="false">Walk with a farmer</button>
+    </div>
+    <p class="note">Drag to turn the view from above.</p>
+  </div>
+
+  <div class="points">
+    <div><h3>Same rules, new camera</h3><p>The figures here are driven by the model from Part 2. Nothing about the village changed except how it is drawn.</p></div>
+    <div><h3>Whose view is it?</h3><p>The view from above is the planner's. Walk with a farmer and Fuji is back where Hokusai put it: over a worker's shoulder.</p></div>
+    <div><h3>What students do with it</h3><p>Arrange the scene from provided models, attach behaviors to the villagers, change a rule, and report what happened.</p></div>
+  </div>
+
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  var canvas = document.getElementById('gl');
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  } catch (e) {
+    document.getElementById('fallback').hidden = false;
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  var scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xD5DEE4, 110, 430);
+  var camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.5, 700);
+
+  scene.add(new THREE.HemisphereLight(0xEAF2F8, 0xB7C7BE, 0.6));
+  var sun = new THREE.DirectionalLight(0xFFF1DC, 0.42);
+  sun.position.set(-40, 55, 30);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -60; sun.shadow.camera.right = 60;
+  sun.shadow.camera.top = 40; sun.shadow.camera.bottom = -40;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 200;
+  sun.shadow.bias = -0.0008;
+  scene.add(sun);
+
+  /* The 2D village is drawn on a 900 x 560 map. Ten map units make one world unit. */
+  function W(x) { return (x - 450) / 10; }
+  function D(y) { return (y - 385) / 10; }
+
+  function mat(color, extra) {
+    var o = { color: color, flatShading: true, roughness: 1, metalness: 0 };
+    if (extra) for (var k in extra) o[k] = extra[k];
+    return new THREE.MeshStandardMaterial(o);
+  }
+  function put(geo, material, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, material);
+    m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || scene).add(m);
+    return m;
+  }
+  function gable(w, h, d) {           // a roof with its ridge along x
+    var x = w / 2, z = d / 2, g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(
+      [-x, 0, -z, x, 0, -z, x, 0, z, -x, 0, z, -x, h, 0, x, h, 0], 3));
+    g.setIndex([3, 2, 5, 3, 5, 4, 1, 0, 4, 1, 4, 5, 0, 3, 4, 2, 1, 5, 0, 1, 2, 0, 2, 3]);
+    g.computeVertexNormals();
+    return g;
+  }
+
+  var M = {
+    ground: mat(0xDCE6DF), path: mat(0xF3EFE2), water: mat(0x2B5F93), paddy: mat(0xA9CFC8),
+    rice: mat(0x5E9160), trunk: mat(0x4A3B2A), leaf: mat(0x2E5F5A), wall: mat(0xEFE8D6),
+    thatch: mat(0xCDB67C), tile: mat(0x27496D, { side: THREE.DoubleSide }), post: mat(0x3A2E22),
+    plaster: mat(0xF6F3EA), bale: mat(0xF0E2B0), wood: mat(0x7A5524),
+    fuji: mat(0x2C5A8C), snow: mat(0xF6F8F7), hill: mat(0x2A5568), skin: mat(0xF3E3CF),
+    straw: mat(0xD9C27E), ink: mat(0x12314F), pale: mat(0xE6ECEE),
+    farmer: mat(0x2374C6), woodcutter: mat(0xB98212), merchant: mat(0xB02E1C), lord: mat(0x12314F)
+  };
+
+  // ground, river, paths
+  var ground = put(new THREE.PlaneGeometry(700, 500), M.ground, 0, 0, -120);
+  ground.rotation.x = -Math.PI / 2; ground.castShadow = false;
+  var river = put(new THREE.PlaneGeometry(700, 26), M.water, 0, 0.03, D(520) + 13);
+  river.rotation.x = -Math.PI / 2; river.castShadow = false;
+  [[2, D(354), 34, 1.4], [0, D(427), 1.4, 14.6], [0, D(500), 69.2, 1.4]].forEach(function (p) {
+    put(new THREE.BoxGeometry(p[2], 0.06, p[3]), M.path, p[0], 0.03, p[1]).castShadow = false;
+  });
+
+  // Fuji, with bands of mist across it
+  put(new THREE.CylinderGeometry(4, 62, 40, 28), M.fuji, 0, 20, -170).castShadow = false;
+  put(new THREE.CylinderGeometry(4.1, 20.1, 11, 28), M.snow, 0, 34.55, -170).castShadow = false;
+  [[-95, 0, -95, 17], [-48, 0, -88, 13], [-8, 0, -100, 12], [42, 0, -92, 15], [88, 0, -86, 14], [135, 0, -98, 17], [-140, 0, -100, 16]].forEach(function (h) {
+    var hill = put(new THREE.SphereGeometry(h[3], 10, 6), M.hill, h[0], -h[3] * 0.72, h[2]);
+    hill.scale.set(1.6, 1, 1); hill.castShadow = false;
+  });
+  var mistMat = new THREE.MeshBasicMaterial({ color: 0xF2F5F4, transparent: true, opacity: 0.88, fog: false });
+  [[-42, 12, -128, 60], [34, 16, -132, 52], [-4, 7.5, -124, 70], [70, 9.5, -126, 40]].forEach(function (b) {
+    var band = new THREE.Mesh(new THREE.BoxGeometry(b[3], 1.4, 0.4), mistMat);
+    band.position.set(b[0], b[1], b[2]); scene.add(band);
+  });
+
+  // rice paddies
+  var tuft = new THREE.ConeGeometry(0.13, 0.55, 4);
+  for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) {
+    var px = W(50 + c * 62 + 28), pz = D(256 + r * 56 + 25);
+    put(new THREE.BoxGeometry(5.6, 0.12, 5.0), M.paddy, px, 0.06, pz).castShadow = false;
+    for (var i = 0; i < 5; i++) for (var j = 0; j < 3; j++) {
+      put(tuft, M.rice, px - 2 + i, 0.38, pz - 1.4 + j * 1.4).castShadow = false;
+    }
+  }
+
+  // forest: the same thirty trees as the 2D map
+  var seed = 11;
+  function sr() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  for (var t = 0; t < 30; t++) {
+    var tx = W(645 + sr() * 210), tz = D(285 + sr() * 145), s = 0.85 + sr() * 0.5;
+    put(new THREE.CylinderGeometry(0.14, 0.2, 1.4 * s, 6), M.trunk, tx, 0.7 * s, tz);
+    put(new THREE.ConeGeometry(1.25 * s, 1.5 * s, 7), M.leaf, tx, 1.7 * s, tz);
+    put(new THREE.ConeGeometry(0.95 * s, 1.3 * s, 7), M.leaf, tx, 2.5 * s, tz);
+    put(new THREE.ConeGeometry(0.6 * s, 1.1 * s, 7), M.leaf, tx, 3.2 * s, tz);
+  }
+
+  // market
+  [[346, 268], [554, 268], [346, 326], [554, 326]].forEach(function (p) {
+    put(new THREE.BoxGeometry(0.3, 3.2, 0.3), M.post, W(p[0]), 1.6, D(p[1]));
+  });
+  put(gable(23.5, 2.2, 7.4), M.tile, 0, 3.2, D(297));
+  Sim.STALLS.forEach(function (st) {
+    put(new THREE.BoxGeometry(4.2, 0.9, 0.9), M.thatch, W(st.x), 0.45, D(320));
+    for (var k = 0; k < 3; k++) {
+      var bale = put(new THREE.CylinderGeometry(0.26, 0.26, 0.7, 8), M.bale, W(st.x) - 1.5, 1.16 + k * 0.5, D(320));
+      bale.rotation.x = Math.PI / 2;
+      put(new THREE.BoxGeometry(0.75, 0.22, 0.6), M.wood, W(st.x) + 1.5, 1.02 + k * 0.24, D(320));
+    }
+  });
+
+  // homes
+  function house(mapX) {
+    put(new THREE.BoxGeometry(2.8, 1.7, 2.4), M.wall, W(mapX), 0.85, D(458));
+    var roof = put(new THREE.ConeGeometry(2.5, 1.6, 4), M.thatch, W(mapX), 2.5, D(458));
+    roof.rotation.y = Math.PI / 4;
+    put(new THREE.BoxGeometry(0.6, 1.1, 0.1), M.ink, W(mapX), 0.55, D(458) + 1.22).castShadow = false;
+  }
+  for (var hI = 0; hI < 6; hI++) { house(118 + hI * 50); house(532 + hI * 50); }
+
+  // the lord's storehouse
+  put(new THREE.BoxGeometry(4, 3.2, 3.4), M.plaster, W(56), 1.6, D(462));
+  put(gable(5.2, 1.9, 4.4), M.tile, W(56), 3.2, D(462));
+  for (var b = 0; b < 12; b++) {
+    var sb = put(new THREE.CylinderGeometry(0.3, 0.3, 0.85, 8), M.bale, W(18) + (b % 2) * 0.95, 0.3 + Math.floor(b / 2) * 0.58, D(470));
+    sb.rotation.z = Math.PI / 2;
+  }
+
+  /* ---------- the villagers, driven by the model from Part 2 ---------- */
+
+  var rules = { cut: 0.25, harvest: 6, due: 2, first: 'lord', open: true };
+  var sim = Sim.create();
+  Sim.run(sim, rules, 3);
+
+  var bodyGeo = new THREE.CylinderGeometry(0.26, 0.52, 1.25, 8);
+  var headGeo = new THREE.SphereGeometry(0.27, 10, 8);
+  var hatGeo = new THREE.ConeGeometry(0.64, 0.34, 12);
+  var figures = sim.agents.map(function (a) {
+    var g = new THREE.Group();
+    var body = put(bodyGeo, M[a.role], 0, 0.625, 0, g);
+    put(headGeo, M.skin, 0, 1.5, 0, g);
+    if (a.role === 'farmer') put(hatGeo, M.straw, 0, 1.82, 0, g);
+    else if (a.role === 'merchant') put(new THREE.BoxGeometry(0.5, 0.16, 0.5), M.ink, 0, 1.8, 0, g);
+    else if (a.role === 'lord') put(new THREE.BoxGeometry(0.16, 0.3, 0.16), M.ink, 0, 1.86, 0, g);
+    else put(new THREE.BoxGeometry(0.75, 0.2, 0.2), M.wood, 0, 1.0, -0.42, g);
+    g.scale.setScalar(1.25);
+    scene.add(g);
+    return { agent: a, group: g, body: body };
+  });
+
+  function placeFigures() {
+    figures.forEach(function (f) {
+      var a = f.agent;
+      var bob = a.state === 'work' ? Math.abs(Math.sin(sim.tick / 5)) * 0.18 : 0;
+      f.group.position.set(W(a.x), bob, D(a.y));
+      f.body.material = (a.hungry || a.cold) ? M.pale : M[a.role];
+    });
+  }
+
+  /* ---------- camera ---------- */
+
+  var mode = 'above', turn = 0, drag = null;
+  var walker = sim.agents[2];                       // one of the farmers
+  var heading = new THREE.Vector3(-1, 0, -0.4).normalize();
+  var eye = new THREE.Vector3(0, 18, 62), look = new THREE.Vector3(0, 5, -8);
+
+  function aim(time) {
+    var wantEye = new THREE.Vector3(), wantLook = new THREE.Vector3();
+    if (mode === 'above') {
+      var a = turn + Math.sin(time * 0.00012) * 0.28;
+      wantEye.set(Math.sin(a) * 66, 18, Math.cos(a) * 66 - 4);
+      wantLook.set(0, 5, -8);
+    } else {
+      var p = new THREE.Vector3(W(walker.x), 0, D(walker.y));
+      var dx = walker.tx - walker.x, dz = walker.ty - walker.y, len = Math.sqrt(dx * dx + dz * dz);
+      if (len > 4) heading.lerp(new THREE.Vector3(dx / len, 0, dz / len), 0.03).normalize();
+      wantEye.copy(p).addScaledVector(heading, -7).add(new THREE.Vector3(0, 3.1, 0));
+      wantLook.copy(p).addScaledVector(heading, 9).add(new THREE.Vector3(0, 2.2, 0));
+    }
+    eye.lerp(wantEye, 0.06); look.lerp(wantLook, 0.06);
+    camera.position.copy(eye);
+    camera.lookAt(look);
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('above').setAttribute('aria-pressed', m === 'above' ? 'true' : 'false');
+    document.getElementById('walk').setAttribute('aria-pressed', m === 'walk' ? 'true' : 'false');
+  }
+  document.getElementById('above').addEventListener('click', function () { setMode('above'); });
+  document.getElementById('walk').addEventListener('click', function () { setMode('walk'); });
+
+  canvas.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, turn: turn }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!drag || mode !== 'above') return;
+    turn = Math.max(-1.2, Math.min(1.2, drag.turn - (e.clientX - drag.x) * 0.005));
+  });
+  canvas.addEventListener('pointerup', function () { drag = null; });
+  canvas.addEventListener('pointercancel', function () { drag = null; });
+
+  function fit() {
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(canvas);
+  else window.addEventListener('resize', fit);
+  fit();
+
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var last = performance.now(), acc = 0;
+  function frame(now) {
+    var dt = Math.min(now - last, 100); last = now;
+    if (!still) {
+      acc += dt / 1000 * 60 * 1.5;
+      var n = Math.min(Math.floor(acc), 30); acc -= Math.floor(acc);
+      for (var i = 0; i < n; i++) Sim.step(sim, rules);
+    }
+    placeFigures();
+    aim(still ? 0 : now);
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  placeFigures();
+  aim(0); eye.set(0, 18, 62); look.set(0, 5, -8); camera.position.copy(eye); camera.lookAt(look);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
