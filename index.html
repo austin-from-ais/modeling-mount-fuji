@@ -9,204 +9,131 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  /* Layout: the print on the left, the rule panel on the right; one column under 980px.
-     One visual world on purpose: aizuri-e, Prussian blue ink on pale paper. */
+  /* Layout: one reading column of print + notes pairs; stacks under 900px.
+     Same visual world as the village page: Prussian blue ink on pale paper. */
   --paper: #F2F5F4;
   --panel: #FFFFFF;
   --ink: #12314F;
   --ink-soft: #4C6480;
   --line: #C9D4DA;
   --wash: #E3EBEC;
-  --farmer: #2374C6;
-  --woodcutter: #B98212;
-  --merchant: #B02E1C;
+  --seal: #B02E1C;
   --display: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
   --body: "Zen Kaku Gothic New", "Segoe UI", system-ui, -apple-system, sans-serif;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body {
-  background: var(--paper);
-  color: var(--ink);
-  font: 400 16px/1.5 var(--body);
-}
+body { background: var(--paper); color: var(--ink); font: 400 16px/1.55 var(--body); }
 .wrap {
-  max-width: 1380px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 24px clamp(16px, 3vw, 40px) 40px;
+  padding: 24px clamp(16px, 3vw, 40px) 48px;
   display: grid;
-  gap: 22px;
+  gap: 36px;
 }
 header { display: grid; gap: 6px; }
+.parts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.parts a, .cta a {
+  font-size: 14px; font-weight: 700; text-decoration: none;
+  padding: 7px 12px; border: 1px solid var(--ink); border-radius: 2px;
+  color: var(--ink); background: var(--panel);
+}
+.parts a:hover { background: var(--wash); }
+.parts a[aria-current="page"] { background: var(--ink); color: var(--paper); }
+:focus-visible { outline: 2px solid #2374C6; outline-offset: 2px; }
 .eyebrow {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-soft);
 }
-h1 {
-  margin: 0;
-  font: 700 clamp(30px, 4vw, 46px)/1.1 var(--display);
-  text-wrap: balance;
-}
-.lede { margin: 4px 0 0; max-width: 64ch; font-size: 17px; color: var(--ink-soft); }
-h2 { margin: 0; font: 700 20px/1.25 var(--display); text-wrap: balance; }
-h3 { margin: 0; font-size: 15px; font-weight: 700; }
+h1 { margin: 0; font: 700 clamp(30px, 4vw, 46px)/1.1 var(--display); text-wrap: balance; }
+h2 { margin: 0; font: 700 clamp(22px, 2.4vw, 28px)/1.2 var(--display); text-wrap: balance; }
+h3 { margin: 0; font: 700 22px/1.2 var(--display); text-wrap: balance; }
+p { margin: 0; }
+.lede { margin-top: 4px; max-width: 66ch; font-size: 17px; color: var(--ink-soft); }
+.soft { color: var(--ink-soft); }
 
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
-  gap: 24px;
-  align-items: start;
+/* the method */
+.method { display: grid; gap: 14px; }
+.questions {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0;
+  border: 1px solid var(--ink); background: var(--panel);
 }
-.stage { display: grid; gap: 16px; min-width: 0; }
+.questions li { padding: 12px 14px; display: grid; gap: 2px; align-content: start; }
+.questions li + li { border-left: 1px solid var(--line); }
+.questions li:first-child { background: var(--ink); color: var(--paper); }
+.questions b { font: 700 17px/1.25 var(--display); }
+.questions span { font-size: 13px; color: var(--ink-soft); }
+.questions li:first-child span { color: var(--paper); }
 
+/* the prints */
+.prints { display: grid; gap: 40px; }
 .print {
-  position: relative;
-  container-type: inline-size;
-  border: 1px solid var(--ink);
-  background: var(--wash);
-  overflow: hidden;
-}
-.print canvas { display: block; width: 100%; aspect-ratio: 900 / 560; }
-.cartouche {
-  position: absolute;
-  top: 5%;
-  right: 3%;
-  writing-mode: vertical-rl;
-  padding: .55em .3em;
-  background: var(--paper);
-  border: 1px solid var(--ink);
-  font: 700 clamp(11px, 1.9cqw, 19px)/1.2 var(--display);
-  letter-spacing: .14em;
-}
-
-.transport {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  align-items: center;
-  justify-content: space-between;
-}
-.controls, .stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.btn {
-  font: 500 14px/1 var(--body);
-  padding: 9px 14px;
-  border: 1px solid var(--ink);
-  border-radius: 2px;
-  background: var(--panel);
-  color: var(--ink);
-  cursor: pointer;
-}
-.btn:hover { background: var(--wash); }
-.btn.primary, .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.seg { display: flex; }
-.seg .btn + .btn { margin-left: -1px; }
-:focus-visible { outline: 2px solid var(--farmer); outline-offset: 2px; }
-
-.stat {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 5px 12px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-}
-.stat .k { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
-.stat .v { font: 700 22px/1.2 var(--display); font-variant-numeric: tabular-nums; min-width: 1.2em; text-align: right; }
-.stat .of { font-size: 12px; color: var(--ink-soft); }
-.stat.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.stat.on .k, .stat.on .of { color: var(--paper); }
-
-.roles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 16px;
-}
-.role { border-top: 4px solid var(--ink); padding-top: 8px; }
-.role.farmer { border-color: var(--farmer); }
-.role.woodcutter { border-color: var(--woodcutter); }
-.role.merchant { border-color: var(--merchant); }
-.role p { margin: 2px 0 0; font-size: 14px; color: var(--ink-soft); }
-
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  padding: 20px;
-  display: grid;
-  gap: 20px;
-  min-width: 0;
-}
-.panel section { display: grid; gap: 10px; }
-.panel section + section { border-top: 1px solid var(--line); padding-top: 18px; }
-.note { margin: 0; font-size: 13px; color: var(--ink-soft); }
-.q {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  text-align: left;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-}
-.q:hover { border-color: var(--ink); }
-.q b { font-size: 15px; font-weight: 700; }
-.q span { font-size: 13px; color: var(--ink-soft); }
-.q[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.q[aria-pressed="true"] span { color: var(--paper); }
-
-.rule { display: grid; gap: 2px; }
-.rule .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.rule label { font-size: 15px; font-weight: 500; }
-.rule output { font-weight: 700; font-variant-numeric: tabular-nums; }
-input[type="range"] { width: 100%; accent-color: var(--ink); margin: 4px 0; }
-.check { display: flex; gap: 10px; align-items: center; font-size: 15px; font-weight: 500; }
-.check input { width: 18px; height: 18px; accent-color: var(--ink); }
-
-.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { width: 14px; height: 3px; border-radius: 2px; }
-.chart { position: relative; }
-.chart canvas { display: block; width: 100%; height: 190px; }
-.tip {
-  position: absolute;
-  top: 6px;
-  pointer-events: none;
-  padding: 6px 9px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 12px;
-  line-height: 1.45;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  border-radius: 2px;
-}
-.tip[hidden] { display: none; }
-.tip b { display: block; }
-.tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; border: 1px solid var(--paper); }
-
-.course {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
   border-top: 1px solid var(--ink);
-  padding-top: 18px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px 40px;
+  padding-top: 22px;
 }
-.course p { margin: 6px 0 0; max-width: 62ch; color: var(--ink-soft); }
-.arc { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.arc li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; font-size: 15px; }
-.arc b { font-family: var(--display); font-weight: 700; }
-.arc span { color: var(--ink-soft); }
+.print figure { margin: 0; display: grid; gap: 8px; }
+.print img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); background: var(--wash); }
+.print figcaption { font-size: 13px; color: var(--ink-soft); }
+.reading { display: grid; gap: 14px; }
+.reading .who {
+  padding: 10px 14px; background: var(--ink); color: var(--paper);
+  font-size: 15px;
+}
+.reading .who b { display: block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+dl { margin: 0; display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 10px 16px; }
+dt { font-weight: 700; font-size: 14px; }
+dd { margin: 0; font-size: 15px; }
+.game {
+  border-left: 4px solid var(--seal);
+  padding: 2px 0 2px 14px;
+  font-size: 15px;
+}
+.game b { display: block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
 
-@media (max-width: 980px) {
-  .layout, .course { grid-template-columns: minmax(0, 1fr); }
+/* the claim */
+.claim {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 40px;
+  border-top: 1px solid var(--ink); padding-top: 22px;
+}
+.claim p { max-width: 62ch; }
+.claim .big { font: 500 clamp(20px, 2.1vw, 25px)/1.4 var(--display); }
+.claim .stack { display: grid; gap: 12px; align-content: start; }
+
+.places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.place { background: var(--panel); border: 1px solid var(--line); padding: 16px; display: grid; gap: 8px; align-content: start; }
+.place h3 { font-size: 19px; }
+.place .from { font-size: 13px; color: var(--ink-soft); }
+.place p { font-size: 14px; }
+.place p b { font-weight: 700; }
+
+.cta {
+  border: 1px solid var(--ink); background: var(--panel);
+  padding: 22px; display: flex; flex-wrap: wrap; gap: 14px 28px;
+  align-items: center; justify-content: space-between;
+}
+.cta p { max-width: 60ch; color: var(--ink-soft); margin-top: 4px; }
+.cta a { background: var(--ink); color: var(--paper); font-size: 16px; padding: 12px 18px; }
+.cta a:hover { background: #1B4577; }
+.credit { font-size: 13px; color: var(--ink-soft); }
+
+@media (max-width: 1000px) {
+  .questions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .questions li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .places { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .print, .claim { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  dd { margin-bottom: 8px; }
+  .places, .questions { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 </head>
@@ -214,767 +141,156 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 4px 0; }
 <div class="wrap">
 
   <header>
+    <nav class="parts" aria-label="Parts">
+      <a href="./" aria-current="page">Part 1 · Read the prints</a>
+      <a href="village.html">Part 2 · Run the village</a>
+    </nav>
     <p class="eyebrow">Course concept demo · Game Design and Interactive Media · Summer 2027</p>
     <h1>Modeling Mount Fuji</h1>
-    <p class="lede">Fifteen villagers, each following two or three simple rules. Nobody scripts who ends up rich, hungry or cold. Change one rule and watch what the village does.</p>
+    <p class="lede">Hokusai's <i>Thirty-Six Views of Mount Fuji</i> (c. 1830 to 1832) is famous for the mountain. In most of the prints the mountain sits small in the distance, and the foreground belongs to people at work. Students start by reading those people the way a sociologist would. Then they build the world the prints describe.</p>
   </header>
 
-  <div class="layout">
-
-    <div class="stage">
-      <div class="print">
-        <canvas id="scene" role="img" aria-label="A small village below Mount Fuji. Farmers walk between their homes, the rice fields and the market. Woodcutters walk between their homes, the forest and the market. Three merchants stand at market stalls."></canvas>
-        <div class="cartouche" lang="ja" title="Fugaku Sanjūrokkei: Thirty-Six Views of Mount Fuji">富嶽三十六景</div>
-      </div>
-
-      <div class="transport">
-        <div class="controls">
-          <button class="btn primary" id="play" type="button">Pause</button>
-          <div class="seg" role="group" aria-label="Speed">
-            <button class="btn" id="speed1" type="button" aria-pressed="true">1×</button>
-            <button class="btn" id="speed4" type="button" aria-pressed="false">4×</button>
-          </div>
-          <button class="btn" id="skip" type="button">Skip ahead 30 days</button>
-          <button class="btn" id="reset" type="button">Start over</button>
-        </div>
-        <div class="stats" aria-live="off">
-          <div class="stat"><span class="k">Day</span><span class="v" id="day">0</span></div>
-          <div class="stat" id="hungryTile"><span class="k">Hungry</span><span class="v" id="hungry">0</span><span class="of">of 15</span></div>
-          <div class="stat" id="coldTile"><span class="k">Cold</span><span class="v" id="cold">0</span><span class="of">of 15</span></div>
-        </div>
-      </div>
-
-      <div class="roles">
-        <div class="role farmer"><h3>6 farmers</h3><p>Grow rice, sell what they can spare, buy firewood.</p></div>
-        <div class="role woodcutter"><h3>6 woodcutters</h3><p>Cut firewood, sell what they can spare, buy rice.</p></div>
-        <div class="role merchant"><h3>3 merchants</h3><p>Buy from one group, sell to the other, keep a cut. Live better when their purse is full.</p></div>
-        <div class="role"><h3>Everyone</h3><p>Uses one rice and one firewood a day, or goes hungry or cold.</p></div>
-      </div>
-    </div>
-
-    <aside class="panel">
-      <section>
-        <h2>Ask the village a question</h2>
-        <button class="q" type="button" data-preset="0" aria-pressed="true"><b>A balanced village</b><span>Merchants keep 25% of each trade.</span></button>
-        <button class="q" type="button" data-preset="1" aria-pressed="false"><b>What if merchants take a bigger cut?</b><span>Their cut doubles to 50%.</span></button>
-        <button class="q" type="button" data-preset="2" aria-pressed="false"><b>What if the harvest is poor?</b><span>Each trip to the fields yields 2 bales, down from 4.</span></button>
-        <button class="q" type="button" data-preset="3" aria-pressed="false"><b>What if woodcutters are shut out of the market?</b><span>One role is cut off from trade.</span></button>
-        <p class="note">Each question restarts the village. Skip ahead 30 days to see where it settles.</p>
-      </section>
-
-      <section>
-        <h2>Or change a rule yourself</h2>
-        <div class="rule">
-          <div class="row"><label for="cut">Merchants' cut of each trade</label><output id="cutOut" for="cut">25%</output></div>
-          <input type="range" id="cut" min="0" max="60" step="5" value="25">
-        </div>
-        <div class="rule">
-          <div class="row"><label for="harvest">Rice from each trip to the fields</label><output id="harvestOut" for="harvest">4 bales</output></div>
-          <input type="range" id="harvest" min="1" max="6" step="1" value="4">
-        </div>
-        <label class="check" for="open"><input type="checkbox" id="open" checked> Woodcutters may trade at the market</label>
-      </section>
-
-      <section>
-        <h2>Coins per villager</h2>
-        <p class="note">Average held by each role, in mon. Everyone starts with 30.</p>
-        <div class="legend">
-          <span><i style="background:var(--farmer)"></i>Farmers</span>
-          <span><i style="background:var(--woodcutter)"></i>Woodcutters</span>
-          <span><i style="background:var(--merchant)"></i>Merchants</span>
-        </div>
-        <div class="chart">
-          <canvas id="chart" role="img" aria-label="Line chart of the average coins held by farmers, woodcutters and merchants on each day."></canvas>
-          <div class="tip" id="tip" hidden></div>
-        </div>
-      </section>
-    </aside>
-
-  </div>
-
-  <footer class="course">
-    <div>
-      <h2>From this toy to the course</h2>
-      <p>In the two-week course, students build the full version in Unity. They read Hokusai's <i>Thirty-Six Views of Mount Fuji</i> for who works, who rests and who is missing, assemble an Edo-period village from provided art, then design the roles and rules themselves. No coding experience needed.</p>
-    </div>
-    <ol class="arc">
-      <li><b>Days 1 to 3</b><span>Read the prints as evidence. Learn Unity and build the scene.</span></li>
-      <li><b>Days 4 to 9</b><span>Add villagers, define their roles, run experiments like the ones above and compare results.</span></li>
-      <li><b>Day 10</b><span>Showcase the villages and what they revealed.</span></li>
+  <section class="method">
+    <h2>The method: six questions to ask of anything</h2>
+    <ol class="questions">
+      <li><b>Who is here?</b><span>Who works, who rests, who is missing</span></li>
+      <li><b>What happens?</b><span>The plot</span></li>
+      <li><b>What is it about?</b><span>The theme under the plot</span></li>
+      <li><b>What does it say?</b><span>The claim it makes</span></li>
+      <li><b>How does it say it?</b><span>Color, space, framing, detail, time</span></li>
+      <li><b>Do you agree?</b><span>Your position on the claim</span></li>
     </ol>
-  </footer>
+    <p class="soft">The same questions work on a woodblock print, a film and a video game. The first one is the sociologist's. The last one is left to the students every time.</p>
+  </section>
+
+  <section class="prints">
+
+    <article class="print">
+      <figure>
+        <img src="prints/great-wave.jpg" width="1400" height="941" alt="The Great Wave off Kanagawa. A huge wave curls over three long boats full of crouching rowers. Mount Fuji is a small snow-capped triangle in the trough of the wave.">
+        <figcaption>Kanagawa oki nami ura, c. 1831</figcaption>
+      </figure>
+      <div class="reading">
+        <h3>The Great Wave off Kanagawa</h3>
+        <p class="who"><b>Who is here</b>Boatmen, in three fast boats of the kind that ran fresh fish to the markets of Edo.</p>
+        <dl>
+          <dt>What happens</dt><dd>A wave rears over the boats. The crews crouch low and hold on.</dd>
+          <dt>What is it about</dt><dd>Work, and the risk carried by the people who feed a city.</dd>
+          <dt>What does it say</dt><dd>The most famous view in the series belongs to working people. The sacred mountain is a small triangle behind them.</dd>
+          <dt>How does it say it</dt><dd>Scale and framing. The wave is the largest thing in the picture, the rowers bend to its curve, and Fuji sits in the trough like one more wave.</dd>
+        </dl>
+        <p class="game"><b>In a game</b>A landmark does not need to be large on screen to organize the world. The player watches the danger. The landmark tells them where they are.</p>
+      </div>
+    </article>
+
+    <article class="print">
+      <figure>
+        <img src="prints/kajikazawa.jpg" width="549" height="364" alt="Kajikazawa in Kai Province. A fisherman leans out from a rock over rough water holding taut lines, with a small figure crouched behind him. Mount Fuji rises through mist behind. The whole print is in shades of blue.">
+        <figcaption>Kōshū Kajikazawa, c. 1830 to 1832, an early impression printed in blue</figcaption>
+      </figure>
+      <div class="reading">
+        <h3>Kajikazawa in Kai Province</h3>
+        <p class="who"><b>Who is here</b>A fisherman on a rock above the Fuji River, and a boy crouched behind him minding the basket.</p>
+        <dl>
+          <dt>What happens</dt><dd>He leans out over fast water and holds his lines taut.</dd>
+          <dt>What is it about</dt><dd>A livelihood that hangs by a few threads, and a child learning it.</dd>
+          <dt>What does it say</dt><dd>The worker and the mountain have the same shape. His back and his lines make the triangle that Fuji makes above him.</dd>
+          <dt>How does it say it</dt><dd>Composition and color. Two triangles, one human and one geological, in a single pigment: Prussian blue, newly imported to Japan.</dd>
+        </dl>
+        <p class="game"><b>In a game</b>Silhouette and a limited palette tell the player what matters before any text does.</p>
+      </div>
+    </article>
+
+    <article class="print">
+      <figure>
+        <img src="prints/ejiri.jpg" width="546" height="366" alt="Ejiri in Suruga Province. Travelers on a winding path through fields bend against a gust of wind. A hat and a stream of loose papers fly into the sky. Mount Fuji is drawn as a single thin outline.">
+        <figcaption>Sunshū Ejiri, c. 1830 to 1832</figcaption>
+      </figure>
+      <div class="reading">
+        <h3>Ejiri in Suruga Province</h3>
+        <p class="who"><b>Who is here</b>Travelers on the Tōkaidō, the main road between Edo and Kyoto, near the post station of Ejiri.</p>
+        <dl>
+          <dt>What happens</dt><dd>A gust takes a hat and a sheaf of papers. Everyone bends and clutches what they carry.</dd>
+          <dt>What is it about</dt><dd>The road as shared space. Strangers going different ways meet the same weather.</dd>
+          <dt>What does it say</dt><dd>The wind treats everyone on the road alike. Fuji is the only thing in the picture that does not move.</dd>
+          <dt>How does it say it</dt><dd>Line and motion. Papers scatter, trees bend, and the mountain is one unbroken outline with no color at all.</dd>
+        </dl>
+        <p class="game"><b>In a game</b>A system that acts on everyone, like weather or scarcity, shows how differently people are placed to absorb it. Part 2 does this with a harvest.</p>
+      </div>
+    </article>
+
+    <article class="print">
+      <figure>
+        <img src="prints/red-fuji.jpg" width="1400" height="965" alt="Fine Wind, Clear Morning, known as Red Fuji. The mountain fills the right of the frame, red in early light, under a blue sky of small white clouds. There are no people.">
+        <figcaption>Gaifū kaisei, known as Red Fuji, c. 1830 to 1832</figcaption>
+      </figure>
+      <div class="reading">
+        <h3>Fine Wind, Clear Morning</h3>
+        <p class="who"><b>Who is here</b>Nobody. This is one of only two prints in the series where Fuji fills the frame.</p>
+        <dl>
+          <dt>What happens</dt><dd>Early light turns the mountain red under a sky of small clouds.</dd>
+          <dt>What is it about</dt><dd>The constant thing that every other print refers to.</dd>
+          <dt>What does it say</dt><dd>Take the people away and you see what they had in common. Fuji was sacred, and pilgrim clubs devoted to it were popular in Edo, which is part of why the series sold.</dd>
+          <dt>How does it say it</dt><dd>Three flat colors and one slope. Nothing competes with it.</dd>
+        </dl>
+        <p class="game"><b>In a game</b>This is the establishing shot. The point of interest is shown once, alone, so every later scene can be placed in relation to it.</p>
+      </div>
+    </article>
+
+  </section>
+
+  <section class="claim">
+    <div class="stack">
+      <h2>What the prints teach a game designer</h2>
+      <p class="big">Fuji is a point of interest. It organizes the whole series: the fishermen, the farmers, the travelers and the painter are unified by reference to one feature of the world.</p>
+    </div>
+    <div class="stack">
+      <p>World features are storytelling devices. The audience reads each life in the series through an established sense of <b>place</b>.</p>
+      <p>Games are places. Place is what space becomes when it matters to someone. Space is abstract and interchangeable: coordinates, extension, grid. Place is particular.</p>
+      <p class="soft">So the question for a designer is the one Hokusai answers 46 times. How does a person find their way through the world you are building, and what does the world say about the people in it?</p>
+    </div>
+  </section>
+
+  <section class="method">
+    <h2>The same reading, applied to game worlds</h2>
+    <div class="places">
+      <div class="place">
+        <div><h3>Midgar</h3><p class="from">Final Fantasy VII</p></div>
+        <p><b>About.</b> Extraction and who pays for it.</p>
+        <p><b>Says.</b> Industrial power feeds on life and erases place, yet people make homes in its shadow.</p>
+        <p><b>How.</b> A radial plan with the company tower at the hub, and the plate overhead as a false sky for the slums.</p>
+      </div>
+      <div class="place">
+        <div><h3>Firelink Shrine</h3><p class="from">Dark Souls</p></div>
+        <p><b>About.</b> Decline and persistence.</p>
+        <p><b>Says.</b> Every age ends, but perseverance and small fellowship still mean something.</p>
+        <p><b>How.</b> Grey stone and moss, with the bonfire as the single warm point. What you see in the distance is reachable.</p>
+      </div>
+      <div class="place">
+        <div><h3>Spencer Mansion</h3><p class="from">Resident Evil</p></div>
+        <p><b>About.</b> Rot behind respectable surfaces.</p>
+        <p><b>Says.</b> Wealth and science without conscience make monsters, and the house is the mask.</p>
+        <p><b>How.</b> The palette cools as you descend from warm wood to a steel lab, from facade to truth.</p>
+      </div>
+      <div class="place">
+        <div><h3>World 1-1</h3><p class="from">Super Mario Bros.</p></div>
+        <p><b>About.</b> Learning by doing.</p>
+        <p><b>Says.</b> The world is fair and readable, and curiosity pays.</p>
+        <p><b>How.</b> No tutorial text. Anything you can interact with stands out against the cool background.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div>
+      <h2>Part 2: run the village</h2>
+      <p>A reading is a claim about how a society works. A simulation lets you test it. Take the people out of the prints, give them simple rules, change one rule, and watch who ends up rich, hungry or cold.</p>
+    </div>
+    <a href="village.html">Open the village</a>
+  </section>
+
+  <p class="credit">Prints: Katsushika Hokusai, <i>Thirty-Six Views of Mount Fuji</i> (Fugaku Sanjūrokkei), c. 1830 to 1832. Public domain. Despite the title there are 46 prints: the first 36 sold so well that the publisher commissioned ten more.</p>
 
 </div>
-
-<script id="sim-core">
-/* The whole model. No drawing in here. */
-var Sim = (function () {
-  var DAY = 360;        // ticks in one day
-  var PACE = 2;         // distance walked per tick
-  var PRICE = 4;        // base price of one rice or one firewood, in mon
-  var START = 30;       // coins everyone starts with
-  var KEEP = 3;         // what a villager tries to keep on hand of each good
-  var HOLD = 8;         // the most of their own product a villager can carry
-  var STALL_CAP = 10;   // the most of one good each stall will stock
-  var STALL_KEEP = 2;   // what each merchant holds back to live on
-  var WOOD = 4;         // firewood from one trip to the forest
-  var STALLS = [{ x: 390, y: 312 }, { x: 450, y: 312 }, { x: 510, y: 312 }];
-
-  function rnd(a, b) { return a + Math.random() * (b - a); }
-
-  function villager(role, x, y) {
-    return {
-      role: role, x: x, y: y, home: { x: x, y: y }, tx: x, ty: y,
-      coins: START, rice: 3, wood: 3,
-      state: 'rest', timer: Math.floor(rnd(0, 220)),
-      hungry: false, cold: false
-    };
-  }
-
-  /* The three merchants run the market together: one purse, one stockroom. */
-  function share(s) {
-    s.agents.forEach(function (a) {
-      if (a.role !== 'merchant') return;
-      a.coins = s.market.coins / 3; a.rice = s.market.rice / 3; a.wood = s.market.wood / 3;
-    });
-  }
-
-  function record(s) {
-    share(s);
-    var sum = { farmer: 0, woodcutter: 0, merchant: 0 };
-    var n = { farmer: 0, woodcutter: 0, merchant: 0 };
-    var hungry = 0, cold = 0;
-    s.agents.forEach(function (a) {
-      sum[a.role] += a.coins; n[a.role]++;
-      if (a.hungry) hungry++;
-      if (a.cold) cold++;
-    });
-    s.hungry = hungry; s.cold = cold;
-    s.history.push({
-      day: s.day,
-      farmer: sum.farmer / n.farmer,
-      woodcutter: sum.woodcutter / n.woodcutter,
-      merchant: sum.merchant / n.merchant,
-      hungry: hungry, cold: cold
-    });
-    if (s.history.length > 150) s.history.shift();
-  }
-
-  function create() {
-    var a = [], i, m;
-    for (i = 0; i < 6; i++) a.push(villager('farmer', 118 + i * 50, 484));
-    for (i = 0; i < 6; i++) a.push(villager('woodcutter', 532 + i * 50, 484));
-    for (i = 0; i < 3; i++) {
-      m = villager('merchant', STALLS[i].x, STALLS[i].y);
-      a.push(m);
-    }
-    var s = {
-      tick: 0, day: 0, agents: a, history: [], hungry: 0, cold: 0,
-      market: { coins: 3 * START, rice: 3 * STALL_CAP, wood: 3 * STALL_CAP }
-    };
-    record(s);
-    return s;
-  }
-
-  function workSpot(role) {
-    if (role === 'farmer') {
-      var col = Math.floor(rnd(0, 4)), row = Math.floor(rnd(0, 3));
-      return { x: 50 + col * 62 + 28 + rnd(-12, 12), y: 256 + row * 56 + 32 + rnd(-8, 8) };
-    }
-    return { x: rnd(655, 840), y: rnd(295, 420) };
-  }
-
-  function walk(a) {
-    var dx = a.tx - a.x, dy = a.ty - a.y, d = Math.sqrt(dx * dx + dy * dy);
-    if (d <= PACE) { a.x = a.tx; a.y = a.ty; return true; }
-    a.x += dx / d * PACE; a.y += dy / d * PACE;
-    return false;
-  }
-
-  function go(a, p, state) { a.tx = p.x; a.ty = p.y; a.state = state; }
-
-  /* One visit to the market: sell what you can spare, then buy what you lack. */
-  function trade(s, a, rules) {
-    var own = a.role === 'farmer' ? 'rice' : 'wood';
-    var other = own === 'rice' ? 'wood' : 'rice';
-    var paid = PRICE * (1 - rules.cut);      // what a merchant pays a producer
-    var charged = PRICE * (1 + rules.cut);   // what a merchant charges a customer
-    var mk = s.market;
-
-    while (a[own] > KEEP && mk[own] < 3 * STALL_CAP && mk.coins >= paid - 1e-9) {
-      a[own]--; mk[own]++; mk.coins -= paid; a.coins += paid;
-    }
-    while (a[other] < KEEP && a.coins >= charged - 1e-9 && mk[other] > 3 * STALL_KEEP) {
-      a[other]++; mk[other]--; mk.coins += charged; a.coins -= charged;
-    }
-    share(s);
-  }
-
-  function endDay(s) {
-    s.agents.forEach(function (a) {
-      var from = a.role === 'merchant' ? s.market : a;
-      if (from.rice >= 1) { from.rice--; a.hungry = false; } else { a.hungry = true; }
-      if (from.wood >= 1) { from.wood--; a.cold = false; } else { a.cold = true; }
-    });
-    // Merchants with coins to spare live better: every 30 mon above their starting
-    // purse means one more rice and one more firewood used that day, up to three.
-    var mk = s.market;
-    var extra = Math.max(0, Math.min(3, Math.floor((mk.coins - 3 * START) / 30)));
-    mk.rice -= Math.min(extra, Math.max(0, mk.rice - 3 * STALL_KEEP));
-    mk.wood -= Math.min(extra, Math.max(0, mk.wood - 3 * STALL_KEEP));
-    s.day++;
-    record(s);
-  }
-
-  function step(s, rules) {
-    s.agents.forEach(function (a) {
-      if (a.role === 'merchant') return;
-      if (a.state === 'rest') {
-        if (--a.timer <= 0) go(a, workSpot(a.role), 'toWork');
-      } else if (a.state === 'toWork') {
-        if (walk(a)) { a.state = 'work'; a.timer = 50; }
-      } else if (a.state === 'work') {
-        if (--a.timer <= 0) {
-          if (a.role === 'farmer') a.rice = Math.min(HOLD, a.rice + rules.harvest);
-          else a.wood = Math.min(HOLD, a.wood + WOOD);
-          if (a.role === 'woodcutter' && !rules.open) {
-            go(a, a.home, 'toHome');
-          } else {
-            var st = STALLS[Math.floor(rnd(0, 3))];
-            go(a, { x: st.x + rnd(-14, 14), y: 348 + rnd(0, 8) }, 'toMarket');
-          }
-        }
-      } else if (a.state === 'toMarket') {
-        if (walk(a)) { trade(s, a, rules); a.state = 'trade'; a.timer = 24; }
-      } else if (a.state === 'trade') {
-        if (--a.timer <= 0) go(a, a.home, 'toHome');
-      } else if (a.state === 'toHome') {
-        if (walk(a)) { a.state = 'rest'; a.timer = Math.floor(rnd(20, 40)); }
-      }
-    });
-    s.tick++;
-    if (s.tick % DAY === 0) endDay(s);
-  }
-
-  function run(s, rules, days) {
-    for (var i = 0, n = days * DAY; i < n; i++) step(s, rules);
-  }
-
-  return { create: create, step: step, run: run, STALLS: STALLS, KEEP: KEEP, STALL_CAP: STALL_CAP };
-})();
-</script>
-
-<script>
-(function () {
-  var INK = '#12314F', SOFT = '#4C6480', PAPER = '#F2F5F4', LINE = '#C9D4DA', PANEL = '#FFFFFF';
-  var COLOR = { farmer: '#2374C6', woodcutter: '#B98212', merchant: '#B02E1C' };
-  var NAME = { farmer: 'Farmers', woodcutter: 'Woodcutters', merchant: 'Merchants' };
-  var ROLES = ['farmer', 'woodcutter', 'merchant'];
-  var FONT = '"Zen Kaku Gothic New", "Segoe UI", system-ui, sans-serif';
-
-  var PRESETS = [
-    { cut: 0.25, harvest: 4, open: true },
-    { cut: 0.50, harvest: 4, open: true },
-    { cut: 0.25, harvest: 2, open: true },
-    { cut: 0.25, harvest: 4, open: false }
-  ];
-
-  var rules = { cut: 0.25, harvest: 4, open: true };
-  var sim = Sim.create();
-  Sim.run(sim, rules, 5);   // open on a village that is already at work
-
-  var playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var speed = 1;
-  var hoverDay = null;
-
-  function $(id) { return document.getElementById(id); }
-
-  /* ---------- the print ---------- */
-
-  var scene = $('scene'), sg = scene.getContext('2d'), bg = null, k = 1;
-
-  function rr(g, x, y, w, h, r) {
-    g.beginPath();
-    g.moveTo(x + r, y);
-    g.arcTo(x + w, y, x + w, y + h, r);
-    g.arcTo(x + w, y + h, x, y + h, r);
-    g.arcTo(x, y + h, x, y, r);
-    g.arcTo(x, y, x + w, y, r);
-    g.closePath();
-  }
-
-  function label(g, text, x, y, align) {
-    g.font = '700 11px ' + FONT;
-    g.textAlign = align || 'left';
-    g.textBaseline = 'alphabetic';
-    g.lineWidth = 3;
-    g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(228,236,230,.9)';
-    g.strokeText(text, x, y);
-    g.fillStyle = INK;
-    g.fillText(text, x, y);
-  }
-
-  function paintBackground(g) {
-    var i, x, y, grad;
-
-    // sky
-    grad = g.createLinearGradient(0, 0, 0, 216);
-    grad.addColorStop(0, '#1B4577');
-    grad.addColorStop(0.55, '#8FB2CC');
-    grad.addColorStop(1, '#F1DCCB');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 900, 216);
-
-    // Fuji
-    function fuji() {
-      g.beginPath();
-      g.moveTo(110, 216);
-      g.quadraticCurveTo(350, 176, 424, 50);
-      g.lineTo(437, 45); g.lineTo(451, 50); g.lineTo(464, 45); g.lineTo(477, 51);
-      g.quadraticCurveTo(552, 178, 810, 216);
-      g.closePath();
-    }
-    grad = g.createLinearGradient(0, 44, 0, 216);
-    grad.addColorStop(0, '#0E2C52');
-    grad.addColorStop(1, '#4D7CA6');
-    g.fillStyle = grad;
-    fuji(); g.fill();
-    g.save();
-    fuji(); g.clip();
-    g.fillStyle = '#F6F8F7';
-    g.beginPath();
-    g.moveTo(370, 40); g.lineTo(530, 40);
-    var snow = [[512, 104], [498, 90], [488, 116], [474, 92], [464, 122], [452, 94], [442, 118], [431, 92], [421, 112], [410, 94], [396, 106]];
-    for (i = 0; i < snow.length; i++) g.lineTo(snow[i][0], snow[i][1]);
-    g.closePath(); g.fill();
-    g.restore();
-
-    // bands of mist
-    g.fillStyle = 'rgba(242,245,244,.92)';
-    var mist = [[40, 148, 250, 13], [120, 170, 190, 11], [610, 140, 230, 13], [690, 163, 170, 11], [330, 190, 250, 10]];
-    for (i = 0; i < mist.length; i++) { rr(g, mist[i][0], mist[i][1], mist[i][2], mist[i][3], mist[i][3] / 2); g.fill(); }
-
-    // foothills
-    g.fillStyle = '#2A5568';
-    for (i = 0; i < 13; i++) {
-      g.beginPath();
-      g.ellipse(i * 78 + (i % 2 ? 22 : 0), 218, 72, 10 + (i % 3) * 4, 0, 0, Math.PI * 2);
-      g.fill();
-    }
-
-    // ground
-    grad = g.createLinearGradient(0, 214, 0, 560);
-    grad.addColorStop(0, '#E6EDE7');
-    grad.addColorStop(1, '#D7E2DB');
-    g.fillStyle = grad;
-    g.fillRect(0, 214, 900, 346);
-
-    // paths
-    g.strokeStyle = 'rgba(247,244,233,.9)';
-    g.lineWidth = 14; g.lineCap = 'round'; g.lineJoin = 'round';
-    g.beginPath();
-    g.moveTo(300, 354); g.lineTo(640, 354);
-    g.moveTo(450, 354); g.lineTo(450, 500);
-    g.moveTo(104, 500); g.lineTo(796, 500);
-    g.stroke();
-
-    // river
-    g.fillStyle = '#2B5F93';
-    g.fillRect(0, 520, 900, 40);
-    g.strokeStyle = 'rgba(226,236,243,.75)';
-    g.lineWidth = 1.5;
-    for (y = 0; y < 2; y++) {
-      for (x = (y ? 34 : 10); x < 900; x += 48) {
-        g.beginPath();
-        g.arc(x, 536 + y * 14, 12, Math.PI * 1.12, Math.PI * 1.88);
-        g.stroke();
-      }
-    }
-
-    // rice paddies
-    for (var r = 0; r < 3; r++) {
-      for (var c = 0; c < 4; c++) {
-        x = 50 + c * 62; y = 256 + r * 56;
-        g.fillStyle = '#C3DCD8';
-        g.fillRect(x, y, 56, 50);
-        g.strokeStyle = 'rgba(18,49,79,.45)';
-        g.lineWidth = 1;
-        g.strokeRect(x + 0.5, y + 0.5, 56, 50);
-        g.strokeStyle = '#5E9160';
-        g.lineWidth = 1.4;
-        g.beginPath();
-        for (var ry = 0; ry < 3; ry++) {
-          for (var rx = 0; rx < 5; rx++) {
-            g.moveTo(x + 8 + rx * 10, y + 14 + ry * 14);
-            g.lineTo(x + 8 + rx * 10, y + 8 + ry * 14);
-          }
-        }
-        g.stroke();
-      }
-    }
-
-    // forest
-    var seed = 11;
-    function sr() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    var trees = [];
-    for (i = 0; i < 30; i++) trees.push({ x: 645 + sr() * 210, y: 285 + sr() * 145 });
-    trees.sort(function (a, b) { return a.y - b.y; });
-    trees.forEach(function (t) {
-      g.strokeStyle = INK; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(t.x, t.y); g.lineTo(t.x, t.y - 13); g.stroke();
-      g.fillStyle = '#2E5F5A';
-      g.strokeStyle = 'rgba(18,49,79,.55)'; g.lineWidth = 1;
-      [[15, 13, 6], [22, 10, 5], [28, 6, 4]].forEach(function (e) {
-        g.beginPath(); g.ellipse(t.x, t.y - e[0], e[1], e[2], 0, 0, Math.PI * 2); g.fill(); g.stroke();
-      });
-    });
-
-    // market roof
-    g.fillStyle = '#27496D'; g.strokeStyle = INK; g.lineWidth = 1.5;
-    g.beginPath();
-    g.moveTo(352, 262); g.lineTo(548, 262); g.lineTo(562, 282); g.lineTo(338, 282);
-    g.closePath(); g.fill(); g.stroke();
-    g.strokeStyle = 'rgba(242,245,244,.35)'; g.lineWidth = 1;
-    g.beginPath();
-    for (x = 362; x < 548; x += 14) { g.moveTo(x, 264); g.lineTo(x - (450 - x) * 0.06, 281); }
-    g.stroke();
-    g.strokeStyle = INK; g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(346, 282); g.lineTo(346, 326);
-    g.moveTo(554, 282); g.lineTo(554, 326);
-    g.stroke();
-
-    // homes
-    function house(hx) {
-      g.fillStyle = '#EFE8D6'; g.strokeStyle = INK; g.lineWidth = 1.2;
-      g.fillRect(hx - 14, 452, 28, 18); g.strokeRect(hx - 14, 452, 28, 18);
-      g.fillStyle = '#CDB67C';
-      g.beginPath(); g.moveTo(hx - 20, 453); g.lineTo(hx, 437); g.lineTo(hx + 20, 453); g.closePath();
-      g.fill(); g.stroke();
-      g.fillStyle = INK; g.fillRect(hx - 3, 459, 6, 11);
-    }
-    for (i = 0; i < 6; i++) { house(118 + i * 50); house(532 + i * 50); }
-
-    label(g, 'RICE FIELDS', 50, 247);
-    label(g, 'MARKET', 450, 254, 'center');
-    label(g, 'FOREST', 850, 247, 'right');
-  }
-
-  function fitScene() {
-    var w = scene.clientWidth;
-    if (!w) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    scene.width = Math.round(w * dpr);
-    scene.height = Math.round(w * 560 / 900 * dpr);
-    k = scene.width / 900;
-    bg = document.createElement('canvas');
-    bg.width = scene.width; bg.height = scene.height;
-    var g = bg.getContext('2d');
-    g.scale(k, k);
-    paintBackground(g);
-  }
-
-  function drawAgent(g, a) {
-    var without = a.hungry || a.cold;
-    var bob = a.state === 'work' ? Math.sin(sim.tick / 4) * 1.5 : 0;
-    var c = COLOR[a.role];
-    g.save();
-    g.translate(a.x, a.y);
-    g.scale(1.3, 1.3);
-
-    g.fillStyle = 'rgba(18,49,79,.18)';
-    g.beginPath(); g.ellipse(0, 1, 6.5, 2.2, 0, 0, Math.PI * 2); g.fill();
-
-    g.translate(0, bob);
-
-    // what they are carrying to market
-    if (a.state === 'toMarket') {
-      if (a.role === 'farmer') {
-        g.fillStyle = '#E8D79E'; g.strokeStyle = INK; g.lineWidth = 0.8;
-        rr(g, 4, -14, 7, 6, 2); g.fill(); g.stroke();
-      } else {
-        g.strokeStyle = '#6B4A1E'; g.lineWidth = 1.6; g.lineCap = 'round';
-        g.beginPath();
-        g.moveTo(4, -15); g.lineTo(11, -9);
-        g.moveTo(5.5, -16.5); g.lineTo(12.5, -10.5);
-        g.moveTo(7, -18); g.lineTo(14, -12);
-        g.stroke();
-      }
-    }
-
-    // robe: filled when they have what they need, hollow when they are going without
-    g.beginPath();
-    g.moveTo(-4, -11); g.lineTo(4, -11); g.lineTo(6, 0); g.lineTo(-6, 0); g.closePath();
-    g.fillStyle = without ? PAPER : c;
-    g.fill();
-    g.strokeStyle = without ? c : INK;
-    g.lineWidth = without ? 1.8 : 1;
-    g.stroke();
-
-    // head
-    g.fillStyle = '#F3E3CF'; g.strokeStyle = INK; g.lineWidth = 1;
-    g.beginPath(); g.arc(0, -14.5, 3.4, 0, Math.PI * 2); g.fill(); g.stroke();
-
-    if (a.role === 'farmer') {            // straw kasa
-      g.fillStyle = '#D9C27E';
-      g.beginPath(); g.moveTo(-7.5, -15.5); g.lineTo(0, -21.5); g.lineTo(7.5, -15.5); g.closePath();
-      g.fill(); g.stroke();
-    } else if (a.role === 'merchant') {   // cap
-      g.fillStyle = INK;
-      g.fillRect(-3.6, -19.4, 7.2, 2.6);
-    } else {                              // headband
-      g.strokeStyle = INK; g.lineWidth = 1.4;
-      g.beginPath(); g.moveTo(-3.3, -16); g.lineTo(3.3, -16); g.stroke();
-    }
-
-    if (without) {
-      var text = a.hungry && a.cold ? 'hungry, cold' : (a.hungry ? 'hungry' : 'cold');
-      g.font = '700 8px ' + FONT;
-      g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-      g.lineWidth = 2.6; g.lineJoin = 'round';
-      g.strokeStyle = 'rgba(242,245,244,.92)';
-      g.strokeText(text, 0, -25);
-      g.fillStyle = INK;
-      g.fillText(text, 0, -25);
-    }
-    g.restore();
-  }
-
-  function drawStall(g, m) {
-    var i;
-    g.fillStyle = '#CDB67C'; g.strokeStyle = INK; g.lineWidth = 1.2;
-    g.fillRect(m.x - 21, 316, 42, 9); g.strokeRect(m.x - 21, 316, 42, 9);
-    // stock on the counter: rice bales on the left, firewood on the right
-    for (i = 0; i < Math.floor(m.rice + 1e-9); i++) {
-      g.fillStyle = '#F0E2B0'; g.strokeStyle = INK; g.lineWidth = 0.7;
-      rr(g, m.x - 21, 312.6 - i * 3.4, 8, 3.2, 1.4); g.fill(); g.stroke();
-    }
-    for (i = 0; i < Math.floor(m.wood + 1e-9); i++) {
-      g.fillStyle = '#7A5524'; g.strokeStyle = INK; g.lineWidth = 0.7;
-      g.fillRect(m.x + 13, 312.6 - i * 3.4, 8, 2.8); g.strokeRect(m.x + 13, 312.6 - i * 3.4, 8, 2.8);
-    }
-  }
-
-  function drawScene() {
-    if (!bg) return;
-    sg.setTransform(1, 0, 0, 1, 0, 0);
-    sg.drawImage(bg, 0, 0);
-    sg.setTransform(k, 0, 0, k, 0, 0);
-    var merchants = [], others = [];
-    sim.agents.forEach(function (a) { (a.role === 'merchant' ? merchants : others).push(a); });
-    merchants.forEach(function (m) { drawAgent(sg, m); });
-    merchants.forEach(function (m) { drawStall(sg, m); });
-    others.sort(function (a, b) { return a.y - b.y; });
-    others.forEach(function (a) { drawAgent(sg, a); });
-  }
-
-  /* ---------- the chart ---------- */
-
-  var chart = $('chart'), cg = chart.getContext('2d'), tip = $('tip');
-  var M = { l: 30, r: 108, t: 12, b: 24 }, CH = 190;
-  var geom = null;
-
-  function drawChart() {
-    var w = chart.clientWidth;
-    if (!w) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (chart.width !== Math.round(w * dpr)) { chart.width = Math.round(w * dpr); chart.height = Math.round(CH * dpr); }
-    var g = cg;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, w, CH);
-
-    var H = sim.history, first = H[0], last = H[H.length - 1];
-    var x0 = first.day, x1 = Math.max(last.day, x0 + 30);
-    var ymax = 60;
-    H.forEach(function (p) { ROLES.forEach(function (r) { if (p[r] > ymax) ymax = p[r]; }); });
-    ymax = Math.ceil(ymax / 20) * 20;
-    var pw = w - M.l - M.r, ph = CH - M.t - M.b;
-    function X(d) { return M.l + (d - x0) / (x1 - x0) * pw; }
-    function Y(v) { return M.t + (1 - v / ymax) * ph; }
-    geom = { x0: x0, x1: x1, pw: pw, X: X, w: w };
-
-    // grid and axis labels
-    g.font = '400 11px ' + FONT;
-    g.textBaseline = 'middle';
-    [0, ymax / 2, ymax].forEach(function (v) {
-      g.strokeStyle = LINE; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(M.l, Math.round(Y(v)) + 0.5); g.lineTo(M.l + pw, Math.round(Y(v)) + 0.5); g.stroke();
-      g.fillStyle = SOFT; g.textAlign = 'right';
-      g.fillText(String(v), M.l - 6, Y(v));
-    });
-    g.textBaseline = 'alphabetic';
-    g.fillStyle = SOFT;
-    g.textAlign = 'left'; g.fillText('Day ' + x0, M.l, CH - 6);
-    g.textAlign = 'right'; g.fillText('Day ' + x1, M.l + pw, CH - 6);
-
-    // hover crosshair
-    var hp = null;
-    if (hoverDay !== null) {
-      H.forEach(function (p) { if (p.day === hoverDay) hp = p; });
-      if (hp) {
-        g.strokeStyle = SOFT; g.lineWidth = 1;
-        g.beginPath(); g.moveTo(Math.round(X(hp.day)) + 0.5, M.t); g.lineTo(Math.round(X(hp.day)) + 0.5, M.t + ph); g.stroke();
-      }
-    }
-
-    // lines
-    ROLES.forEach(function (r) {
-      g.strokeStyle = COLOR[r]; g.lineWidth = 2; g.lineJoin = 'round'; g.lineCap = 'round';
-      g.beginPath();
-      H.forEach(function (p, i) { if (i) g.lineTo(X(p.day), Y(p[r])); else g.moveTo(X(p.day), Y(p[r])); });
-      g.stroke();
-    });
-
-    function dot(p, r, rad) {
-      g.fillStyle = COLOR[r]; g.strokeStyle = PANEL; g.lineWidth = 2;
-      g.beginPath(); g.arc(X(p.day), Y(p[r]), rad, 0, Math.PI * 2); g.fill(); g.stroke();
-    }
-    if (hp) ROLES.forEach(function (r) { dot(hp, r, 3.5); });
-    ROLES.forEach(function (r) { dot(last, r, 4); });
-
-    // direct labels at the line ends, nudged apart so they never overlap
-    var labels = ROLES.map(function (r) { return { r: r, y: Y(last[r]) }; });
-    labels.sort(function (a, b) { return a.y - b.y; });
-    var i;
-    for (i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 15) labels[i].y = labels[i - 1].y + 15;
-    var over = labels[labels.length - 1].y - (M.t + ph);
-    if (over > 0) {
-      labels[labels.length - 1].y -= over;
-      for (i = labels.length - 2; i >= 0; i--) if (labels[i + 1].y - labels[i].y < 15) labels[i].y = labels[i + 1].y - 15;
-    }
-    g.textAlign = 'left'; g.textBaseline = 'middle';
-    labels.forEach(function (l) {
-      var lx = X(last.day) + 10;
-      var name = NAME[l.r] + ' ', value = String(Math.round(last[l.r]));
-      g.font = '700 12px ' + FONT;
-      var vw = g.measureText(value).width;
-      g.font = '500 12px ' + FONT;
-      var nw = g.measureText(name).width;
-      g.fillStyle = PANEL;                       // keep gridlines from running through the label
-      g.fillRect(lx - 3, l.y - 8, nw + vw + 6, 16);
-      g.fillStyle = INK;
-      g.fillText(name, lx, l.y);
-      g.font = '700 12px ' + FONT;
-      g.fillText(value, lx + nw, l.y);
-    });
-
-    // tooltip
-    if (hp) {
-      tip.innerHTML = '<b>Day ' + hp.day + '</b>' + ROLES.map(function (r) {
-        return '<i style="background:' + COLOR[r] + '"></i>' + NAME[r] + ' ' + Math.round(hp[r]) + ' mon';
-      }).join('<br>') + '<br>Hungry ' + hp.hungry + ' · Cold ' + hp.cold;
-      tip.hidden = false;
-      var tx = X(hp.day) + 12;
-      if (tx + tip.offsetWidth > w) tx = X(hp.day) - 12 - tip.offsetWidth;
-      tip.style.left = Math.max(0, tx) + 'px';
-    } else {
-      tip.hidden = true;
-    }
-  }
-
-  chart.addEventListener('pointermove', function (e) {
-    if (!geom) return;
-    var px = e.clientX - chart.getBoundingClientRect().left;
-    var d = Math.round(geom.x0 + (px - M.l) / geom.pw * (geom.x1 - geom.x0));
-    var H = sim.history;
-    d = Math.max(H[0].day, Math.min(H[H.length - 1].day, d));
-    if (d !== hoverDay) { hoverDay = d; drawChart(); }
-  });
-  chart.addEventListener('pointerleave', function () { hoverDay = null; drawChart(); });
-
-  /* ---------- readouts and controls ---------- */
-
-  function refresh() {
-    $('day').textContent = sim.day;
-    $('hungry').textContent = sim.hungry;
-    $('cold').textContent = sim.cold;
-    $('hungryTile').classList.toggle('on', sim.hungry > 0);
-    $('coldTile').classList.toggle('on', sim.cold > 0);
-    drawChart();
-  }
-
-  function syncControls() {
-    $('cut').value = Math.round(rules.cut * 100);
-    $('cutOut').textContent = Math.round(rules.cut * 100) + '%';
-    $('harvest').value = rules.harvest;
-    $('harvestOut').textContent = rules.harvest + (rules.harvest === 1 ? ' bale' : ' bales');
-    $('open').checked = rules.open;
-    document.querySelectorAll('.q').forEach(function (b) {
-      var p = PRESETS[+b.dataset.preset];
-      var match = Math.abs(p.cut - rules.cut) < 0.001 && p.harvest === rules.harvest && p.open === rules.open;
-      b.setAttribute('aria-pressed', match ? 'true' : 'false');
-    });
-  }
-
-  function restart() {
-    sim = Sim.create();
-    hoverDay = null;
-    refresh();
-  }
-
-  document.querySelectorAll('.q').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var p = PRESETS[+b.dataset.preset];
-      rules.cut = p.cut; rules.harvest = p.harvest; rules.open = p.open;
-      syncControls();
-      restart();
-      setPlaying(true);
-    });
-  });
-  $('cut').addEventListener('input', function () { rules.cut = +this.value / 100; syncControls(); });
-  $('harvest').addEventListener('input', function () { rules.harvest = +this.value; syncControls(); });
-  $('open').addEventListener('change', function () { rules.open = this.checked; syncControls(); });
-
-  function setPlaying(on) {
-    playing = on;
-    $('play').textContent = on ? 'Pause' : 'Play';
-  }
-  function setSpeed(n) {
-    speed = n;
-    $('speed1').setAttribute('aria-pressed', n === 1 ? 'true' : 'false');
-    $('speed4').setAttribute('aria-pressed', n === 4 ? 'true' : 'false');
-  }
-  $('play').addEventListener('click', function () { setPlaying(!playing); });
-  $('speed1').addEventListener('click', function () { setSpeed(1); });
-  $('speed4').addEventListener('click', function () { setSpeed(4); });
-  $('skip').addEventListener('click', function () { Sim.run(sim, rules, 30); refresh(); });
-  $('reset').addEventListener('click', restart);
-
-  /* ---------- the loop ---------- */
-
-  var lastT = performance.now(), acc = 0;
-  function frame(now) {
-    var dt = Math.min(now - lastT, 100);
-    lastT = now;
-    if (playing) {
-      acc += dt / 1000 * 60 * speed;
-      var n = Math.floor(acc);
-      acc -= n;
-      n = Math.min(n, 60);
-      var d0 = sim.day;
-      for (var i = 0; i < n; i++) Sim.step(sim, rules);
-      if (sim.day !== d0) refresh();
-    }
-    drawScene();
-    requestAnimationFrame(frame);
-  }
-
-  if (window.ResizeObserver) {
-    new ResizeObserver(function () { fitScene(); drawScene(); drawChart(); }).observe(scene.parentNode);
-  } else {
-    window.addEventListener('resize', function () { fitScene(); drawScene(); drawChart(); });
-  }
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { fitScene(); drawChart(); });
-  }
-
-  setPlaying(playing);
-  syncControls();
-  fitScene();
-  refresh();
-  requestAnimationFrame(frame);
-})();
-</script>
 </body>
 </html>
